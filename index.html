@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyclades · June 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sea-deep:#081420;
+    --sea:#0C1E30;
+    --card:#10263C;
+    --card-edge:#1B3A57;
+    --white:#F2F5F4;
+    --aegean:#5BC8E8;
+    --gold:#E8B44C;
+    --slate:#7E97AC;
+    --green:#5BD89A;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--sea-deep);color:var(--white);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:
+    radial-gradient(1200px 600px at 70% -10%, #12304B 0%, transparent 60%),
+    radial-gradient(900px 500px at 0% 110%, #0E2940 0%, transparent 55%),
+    var(--sea-deep);}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+
+  /* ---------- header ---------- */
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:10px}
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--aegean);margin-bottom:6px}
+  h1{font-family:'Marcellus',serif;font-weight:400;font-size:clamp(34px,5.5vw,52px);line-height:1.05;letter-spacing:.01em}
+  h1 .thin{color:var(--slate)}
+  .countdown{background:linear-gradient(135deg,#13314D,#0F2740);border:1px solid var(--card-edge);border-radius:var(--radius);padding:14px 18px;text-align:right;min-width:220px}
+  .countdown .lbl{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--slate);margin-bottom:4px}
+  .countdown .val{font-family:'Marcellus',serif;font-size:26px;color:var(--gold)}
+  .countdown .sub{font-size:12px;color:var(--slate);margin-top:2px}
+
+  .meta-row{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 26px;font-size:13px;color:var(--slate)}
+  .meta-row b{color:var(--white);font-weight:500}
+  .meta-row span::before{content:"◆";color:var(--aegean);font-size:8px;vertical-align:2px;margin-right:7px}
+
+  /* ---------- map ---------- */
+  .map-card{position:relative;background:linear-gradient(180deg,#0D2238 0%,#0A1B2D 100%);border:1px solid var(--card-edge);border-radius:18px;overflow:hidden}
+  .map-card svg{display:block;width:100%;height:auto}
+  .map-hint{position:absolute;top:14px;left:16px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--slate);opacity:.85}
+  .compass{position:absolute;top:12px;right:16px;font-family:'Marcellus',serif;color:var(--slate);font-size:13px;opacity:.7}
+
+  .island{fill:#16344F;stroke:#2A5478;stroke-width:1.2;transition:fill .35s,filter .35s;cursor:pointer}
+  .island.active{fill:#1E4869;filter:drop-shadow(0 0 14px rgba(91,200,232,.45))}
+  .island-label{font-family:'Marcellus',serif;font-size:15px;fill:var(--white);letter-spacing:.06em;pointer-events:none}
+  .island-sub{font-family:'Space Grotesk',sans-serif;font-size:9.5px;fill:var(--slate);letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+  .route{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:5 7;opacity:.85;stroke-linecap:round}
+  .route.road{stroke:var(--aegean);stroke-dasharray:2 5}
+  .pin{cursor:pointer}
+  .pin circle.core{fill:var(--gold);stroke:var(--sea-deep);stroke-width:2;transition:r .25s}
+  .pin.visited circle.core{fill:var(--aegean)}
+  .pin circle.pulse{fill:none;stroke:var(--gold);stroke-width:1.4;opacity:0}
+  .pin.current circle.pulse{animation:pulse 2.2s ease-out infinite}
+  @keyframes pulse{0%{r:6;opacity:.8}100%{r:20;opacity:0}}
+  .pin-label{font-size:10px;fill:var(--gold);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+  .boat{filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+  .sun{fill:var(--gold);opacity:.14}
+  .ripple{stroke:#244A6B;stroke-width:1;fill:none;opacity:.5}
+
+  /* ---------- timeline scrubber ---------- */
+  .scrub-card{margin-top:18px;background:var(--card);border:1px solid var(--card-edge);border-radius:var(--radius);padding:20px 22px}
+  .scrub-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .scrub-head .where{font-family:'Marcellus',serif;font-size:21px}
+  .scrub-head .where em{font-style:normal;color:var(--aegean)}
+  .scrub-head .when{font-size:12px;color:var(--slate);letter-spacing:.08em}
+  input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--aegean),var(--gold));outline:none}
+  input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--gold);border:3px solid var(--sea-deep);box-shadow:0 0 0 2px var(--gold),0 4px 10px rgba(0,0,0,.5);cursor:grab}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:3px solid var(--sea-deep);box-shadow:0 0 0 2px var(--gold);cursor:grab}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(91,200,232,.6)}
+  .ticks{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--slate);letter-spacing:.04em}
+  .ticks span{width:14.28%;text-align:center;cursor:pointer;transition:color .2s}
+  .ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right}
+  .ticks span.on{color:var(--gold);font-weight:600}
+  .play-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .play-btn{background:transparent;border:1px solid var(--card-edge);color:var(--aegean);font-family:'Space Grotesk';font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .2s}
+  .play-btn:hover{border-color:var(--aegean);background:rgba(91,200,232,.08)}
+  .leg-info{font-size:12px;color:var(--slate)}
+  .leg-info b{color:var(--gold);font-weight:500}
+
+  /* ---------- stay cards ---------- */
+  .stays{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin-top:18px}
+  .stay{position:relative;background:var(--card);border:1px solid var(--card-edge);border-radius:var(--radius);padding:18px 18px 16px;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s}
+  .stay:hover{transform:translateY(-3px)}
+  .stay.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 14px 34px rgba(0,0,0,.4)}
+  .stay .n{position:absolute;top:14px;right:16px;font-family:'Marcellus',serif;font-size:30px;color:#1F4264;line-height:1}
+  .stay.active .n{color:var(--gold)}
+  .stay .isl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--aegean);margin-bottom:6px}
+  .stay h3{font-family:'Marcellus',serif;font-weight:400;font-size:18px;line-height:1.25;margin-bottom:10px;padding-right:30px}
+  .stay .dates{font-size:13px;color:var(--white);margin-bottom:3px}
+  .stay .dates b{color:var(--gold);font-weight:600}
+  .stay .host{font-size:12px;color:var(--slate)}
+  .stay .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid #18334E;font-size:11.5px}
+  .badge{padding:3px 9px;border-radius:20px;letter-spacing:.08em;font-size:10px;text-transform:uppercase}
+  .badge.ok{background:rgba(91,216,154,.12);color:var(--green);border:1px solid rgba(91,216,154,.35)}
+  .badge.book{background:rgba(232,180,76,.1);color:var(--gold);border:1px solid rgba(232,180,76,.35)}
+  .price{color:var(--slate)}.price b{color:var(--white);font-weight:500}
+
+  /* ---------- explore panel (contextual, switches with the active island) ---------- */
+  .explore{margin-top:14px;background:var(--card);border:1px solid var(--card-edge);border-radius:var(--radius);padding:18px 22px 20px;overflow:hidden}
+  .explore-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .explore-head h2{font-family:'Marcellus',serif;font-weight:400;font-size:19px}
+  .explore-head h2 em{font-style:normal;color:var(--aegean)}
+  .explore-head .note{font-size:11px;color:var(--slate);letter-spacing:.1em;text-transform:uppercase}
+  .isl-tabs{display:flex;gap:8px;margin-bottom:16px}
+  .isl-tab{flex:1;background:transparent;border:1px solid var(--card-edge);color:var(--slate);font-family:'Space Grotesk';font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:9px 4px;border-radius:9px;cursor:pointer;transition:all .2s}
+  .isl-tab:hover{border-color:var(--aegean);color:var(--aegean)}
+  .isl-tab.on{background:rgba(91,200,232,.1);border-color:var(--aegean);color:var(--white)}
+  .col-title.kite{color:var(--green);margin-top:16px}
+  .explore-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:26px}
+  .col-title{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid #18334E}
+  .col-title.eat{color:var(--aegean)}
+  .poi{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6.5px 0;border-bottom:1px dashed #14304A;font-size:13.5px;animation:fadeUp .4s both}
+  .poi:last-child{border-bottom:none}
+  .poi .nm{color:var(--white)}
+  .poi .tag{font-size:10.5px;color:var(--slate);margin-left:7px;letter-spacing:.03em}
+  .poi .rt{white-space:nowrap;font-size:12px;color:var(--gold)}
+  .poi .rt small{color:var(--slate);font-size:10.5px;margin-left:4px}
+  .poi:nth-child(2){animation-delay:.03s}.poi:nth-child(3){animation-delay:.06s}.poi:nth-child(4){animation-delay:.09s}.poi:nth-child(5){animation-delay:.12s}.poi:nth-child(6){animation-delay:.15s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(max-width:640px){.explore-grid{grid-template-columns:1fr;gap:18px}}
+
+  footer{margin-top:30px;font-size:11.5px;color:#4E677D;text-align:center;letter-spacing:.04em;line-height:1.7}
+  footer b{color:var(--slate)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+  @media(max-width:640px){
+    .countdown{width:100%;text-align:left}
+    .stay .n{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Eduardo · Europa 2026 · Leg III</div>
+      <h1>Cyclades <span class="thin">/ Island Hop</span></h1>
+    </div>
+    <div class="countdown">
+      <div class="lbl">Next check-in</div>
+      <div class="val" id="cd">—</div>
+      <div class="sub" id="cdSub">Mykonos · 13 Jun</div>
+    </div>
+  </header>
+
+  <div class="meta-row">
+    <span><b>3</b> islands</span>
+    <span><b>4</b> stays</span>
+    <span><b>6</b> nights · 13–19 Jun</span>
+    <span><b>2</b> ferry legs + <b>1</b> road transfer</span>
+  </div>
+
+  <!-- ================= MAP ================= -->
+  <div class="map-card">
+    <div class="map-hint">Aegean Sea · drag the timeline or tap an island</div>
+    <div class="compass">N ↑</div>
+    <svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Map of Mykonos, Naxos and Paros with the trip route">
+      <!-- ambient -->
+      <circle class="sun" cx="880" cy="70" r="46"/>
+      <circle class="ripple" cx="250" cy="120" r="26"/>
+      <circle class="ripple" cx="180" cy="430" r="34"/>
+      <circle class="ripple" cx="840" cy="470" r="30"/>
+
+      <!-- MYKONOS (NE) -->
+      <g id="g-myk">
+        <path class="island" id="isl-myk" d="M610,95 q34,-26 78,-18 q46,8 64,38 q14,26 -6,50 q-22,26 -64,24 q-44,-2 -68,-28 q-22,-26 -4,-66 Z"/>
+        <text class="island-label" x="648" y="138">Mykonos</text>
+        <text class="island-sub" x="650" y="156">13 – 15 Jun</text>
+      </g>
+
+      <!-- PAROS (SW) with Naousa on north coast -->
+      <g id="g-par">
+        <path class="island" id="isl-par" d="M255,315 q40,-30 92,-20 q50,10 66,52 q14,40 -12,80 q-26,40 -78,42 q-52,2 -82,-36 q-28,-38 -14,-78 q8,-24 28,-40 Z"/>
+        <text class="island-label" x="288" y="408">Paros</text>
+        <text class="island-sub" x="290" y="426">17 – 19 Jun</text>
+      </g>
+
+      <!-- NAXOS (SE) -->
+      <g id="g-nax">
+        <path class="island" id="isl-nax" d="M560,330 q46,-36 104,-22 q56,14 74,62 q16,46 -10,92 q-28,48 -90,50 q-60,2 -94,-44 q-32,-44 -14,-94 q10,-26 30,-44 Z"/>
+        <text class="island-label" x="610" y="420">Naxos</text>
+        <text class="island-sub" x="612" y="438">15 – 17 Jun</text>
+      </g>
+
+      <!-- routes (drawn under pins) -->
+      <path class="route" id="leg1" d="M672,180 C 660,250 640,300 612,348"/>
+      <path class="route" id="leg2" d="M572,372 C 500,390 440,388 392,372"/>
+      <path class="route road" id="leg3" d="M362,368 C 340,352 326,338 318,322"/>
+
+      <!-- kite spots -->
+      <g class="kite-spot" transform="translate(648,168)">
+        <text font-size="13" text-anchor="middle">🪁</text>
+        <text x="0" y="14" font-size="8.5" fill="#5BD89A" letter-spacing=".12em" text-anchor="middle" font-family="Space Grotesk">KORFOS</text>
+      </g>
+      <g class="kite-spot" transform="translate(566,462)">
+        <text font-size="13" text-anchor="middle">🪁</text>
+        <text x="0" y="14" font-size="8.5" fill="#5BD89A" letter-spacing=".12em" text-anchor="middle" font-family="Space Grotesk">MIKRI VIGLA</text>
+      </g>
+      <g class="kite-spot" transform="translate(242,432)">
+        <text font-size="13" text-anchor="middle">🪁</text>
+        <text x="0" y="14" font-size="8.5" fill="#5BD89A" letter-spacing=".12em" text-anchor="middle" font-family="Space Grotesk">POUNDA</text>
+      </g>
+
+      <!-- pins -->
+      <g class="pin" id="pin-0" transform="translate(672,180)">
+        <circle class="pulse" r="6"/><circle class="core" r="6"/>
+        <text class="pin-label" x="12" y="4">Chora</text>
+      </g>
+      <g class="pin" id="pin-1" transform="translate(612,352)">
+        <circle class="pulse" r="6"/><circle class="core" r="6"/>
+        <text class="pin-label" x="12" y="4">Naxos Chora</text>
+      </g>
+      <g class="pin" id="pin-2" transform="translate(388,372)">
+        <circle class="pulse" r="6"/><circle class="core" r="6"/>
+        <text class="pin-label" x="-12" y="20" text-anchor="end">Parikia</text>
+      </g>
+      <g class="pin" id="pin-3" transform="translate(318,320)">
+        <circle class="pulse" r="6"/><circle class="core" r="6"/>
+        <text class="pin-label" x="-12" y="-8" text-anchor="end">Naousa</text>
+      </g>
+
+      <!-- boat -->
+      <g class="boat" id="boat" transform="translate(672,180)">
+        <path d="M-13,4 L13,4 L8,11 L-8,11 Z" fill="#E8B44C"/>
+        <path d="M0,-12 L0,3 M0,-12 L9,1 L1,1 Z" stroke="#F2F5F4" stroke-width="1.6" fill="#F2F5F4"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ================= SCRUBBER ================= -->
+  <div class="scrub-card">
+    <div class="scrub-head">
+      <div class="where" id="whereTxt">Mykonos — <em>Cycladic house</em></div>
+      <div class="when" id="whenTxt">Sat 13 Jun · Night 1 of 6</div>
+    </div>
+    <input type="range" id="scrub" min="0" max="600" value="0" step="1" aria-label="Trip timeline, 13 to 19 June">
+    <div class="ticks" id="ticks">
+      <span data-d="0">13</span><span data-d="100">14</span><span data-d="200">15</span><span data-d="300">16</span><span data-d="400">17</span><span data-d="500">18</span><span data-d="600">19</span>
+    </div>
+    <div class="play-row">
+      <button class="play-btn" id="playBtn">▶ Sail the route</button>
+      <div class="leg-info" id="legInfo"></div>
+    </div>
+  </div>
+
+  <!-- ================= EXPLORE (contextual) ================= -->
+  <div class="explore">
+    <div class="explore-head">
+      <h2 id="expTitle">Explore — <em>Mykonos</em></h2>
+      <div class="note">Top-rated · tap a tab or scrub the timeline</div>
+    </div>
+    <div class="isl-tabs">
+      <button class="isl-tab on" data-g="0">Mykonos</button>
+      <button class="isl-tab" data-g="1">Naxos</button>
+      <button class="isl-tab" data-g="2">Paros</button>
+    </div>
+    <div class="explore-grid">
+      <div>
+        <div class="col-title">See · 5 picks</div>
+        <div id="expSee"></div>
+      </div>
+      <div>
+        <div class="col-title eat">Eat · 2 tables</div>
+        <div id="expEat"></div>
+        <div class="col-title kite">Kite 🪁</div>
+        <div id="expKite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STAYS ================= -->
+  <div class="stays" id="stays">
+    <div class="stay" data-i="0">
+      <div class="n">I</div>
+      <div class="isl">Mykonos</div>
+      <h3>Cycladic house in Mykonos</h3>
+      <div class="dates"><b>13 – 15 Jun</b> · 2 nights</div>
+      <div class="host">Hosted by Doris</div>
+      <div class="foot"><span class="badge book">Booked</span><span class="price">arriving in 2 days</span></div>
+    </div>
+    <div class="stay" data-i="1">
+      <div class="n">II</div>
+      <div class="isl">Naxos · Chora</div>
+      <h3>Naxos Blue Sky</h3>
+      <div class="dates"><b>15 – 17 Jun</b> · 2 nights</div>
+      <div class="host">Ferry in from Mykonos</div>
+      <div class="foot"><span class="badge ok">Confirmed</span><span class="price"><b>€ 249.38</b></span></div>
+    </div>
+    <div class="stay" data-i="2">
+      <div class="n">III</div>
+      <div class="isl">Paros</div>
+      <h3>Apartment in Paros</h3>
+      <div class="dates"><b>17 – 18 Jun</b> · 1 night</div>
+      <div class="host">Hosted by Dimitra</div>
+      <div class="foot"><span class="badge book">Booked</span><span class="price">ferry from Naxos</span></div>
+    </div>
+    <div class="stay" data-i="3">
+      <div class="n">IV</div>
+      <div class="isl">Paros · Naousa</div>
+      <h3>Apartment in Naousa</h3>
+      <div class="dates"><b>18 – 19 Jun</b> · 1 night</div>
+      <div class="host">Hosted by Iro</div>
+      <div class="foot"><span class="badge book">Booked</span><span class="price">~20 min by road</span></div>
+    </div>
+  </div>
+
+  <footer>
+    Ferry legs are approximate: <b>Mykonos → Naxos ~40–90 min</b> · <b>Naxos → Paros ~30–45 min</b> (varies by operator — confirm sailings) · Parikia → Naousa <b>~12 km by road</b>.<br>
+    Your real-estate scouting zone — Naousa — is conveniently your final stop. Keep notes.
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- model ----------
+     timeline value 0..600 = 13 Jun 00:00 .. 19 Jun 00:00 (100 units/day)
+     stays: [startVal, endVal] occupancy windows
+     travel legs happen at the transition value (checkout day ~ midday) */
+  const stays = [
+    {name:"Mykonos — <em>Cycladic house</em>", from:0,   to:200, pin:0},
+    {name:"Naxos — <em>Naxos Blue Sky</em>",   from:200, to:400, pin:1},
+    {name:"Paros — <em>Dimitra's apartment</em>", from:400, to:500, pin:2},
+    {name:"Naousa — <em>Iro's apartment</em>", from:500, to:600, pin:3}
+  ];
+  const legs = [
+    {at:200, path:document.getElementById('leg1'), label:"Ferry · Mykonos → Naxos · ~40–90 min"},
+    {at:400, path:document.getElementById('leg2'), label:"Ferry · Naxos → Parikia · ~30–45 min"},
+    {at:500, path:document.getElementById('leg3'), label:"Road · Parikia → Naousa · ~12 km"}
+  ];
+  const dayNames=["Sat 13 Jun","Sun 14 Jun","Mon 15 Jun","Tue 16 Jun","Wed 17 Jun","Thu 18 Jun","Fri 19 Jun"];
+  const pinPos=[[672,180],[612,352],[388,372],[318,320]];
+  const TRAVEL_SPAN=36; // timeline units around a transition spent "at sea"
+
+  /* ---------- curated guide: top-rated per island (Google ratings) ---------- */
+  const guide=[
+    { island:"Mykonos",
+      see:[
+        {n:"Windmills of Mykonos",t:"icon · sunset",r:"4.6",c:"6.4k"},
+        {n:"Little Venice viewpoint",t:"waterfront",r:"4.7",c:"832"},
+        {n:"Armenistis Lighthouse",t:"quiet sunset · drive",r:"4.5",c:"3k"},
+        {n:"Agios Sostis Beach",t:"wild · no sunbeds",r:"4.7",c:"184"},
+        {n:"Boni's Windmill",t:"panorama · €2",r:"4.5",c:"1.3k"}
+      ],
+      eat:[
+        {n:"Kavos Taverna",t:"seafood by the water",r:"4.8",c:"4.2k"},
+        {n:"Phoebus Seafood",t:"creative · fine",r:"4.9",c:"603"}
+      ],
+      kite:[
+        {n:"Korfos Bay",t:"flat water · onshore wind",r:"—",c:"the spot"},
+        {n:"Duotone Pro Center",t:"rental · PT-speaking staff",r:"4.6",c:"184"}
+      ]},
+    { island:"Naxos",
+      see:[
+        {n:"Portara — Temple of Apollo",t:"icon · free · sunset",r:"4.8",c:"5.8k"},
+        {n:"Mikri Vigla Beach",t:"kite spot 🪁",r:"4.7",c:"3.4k"},
+        {n:"Panagia Drosiani",t:"6th-c. frescoes",r:"4.6",c:"635"},
+        {n:"Kouros of Apollonas",t:"scenic coastal drive",r:"4.3",c:"1.7k"},
+        {n:"Temple of Demeter",t:"ruins + museum",r:"4.2",c:"3.3k"}
+      ],
+      eat:[
+        {n:"Hug Me Naxos",t:"brunch → cocktails",r:"4.9",c:"4.4k"},
+        {n:"To Elliniko",t:"classic taverna",r:"4.8",c:"4.9k"}
+      ],
+      kite:[
+        {n:"Mikri Vigla · Laguna",t:"main spot · meltemi side-on",r:"4.7",c:"3.4k"},
+        {n:"Flisvos Kitecentre",t:"rental + storage",r:"4.8",c:"464"}
+      ]},
+    { island:"Paros",
+      see:[
+        {n:"Panagia Ekatontapyliani",t:"church of 100 doors",r:"4.8",c:"4.3k"},
+        {n:"Paros Park · Kolymbithres",t:"trails · near Naousa",r:"4.6",c:"915"},
+        {n:"Agios Fokas chapel",t:"coastal walk",r:"4.8",c:"224"},
+        {n:"Frankish Castle, Parikia",t:"old town",r:"4.4",c:"1.2k"},
+        {n:"Butterflies Valley",t:"shaded oasis · €3",r:"4.2",c:"1.4k"}
+      ],
+      eat:[
+        {n:"Daverona",t:"Naousa · creative greek",r:"4.8",c:"822"},
+        {n:"Notos",t:"Naousa · harbour seafood",r:"4.8",c:"1.2k"}
+      ],
+      kite:[
+        {n:"Pounda Kite Beach",t:"Paros–Antiparos channel",r:"4.5",c:"83"},
+        {n:"Paroskite Resort",t:"rental · pump · showers",r:"4.3",c:"281"}
+      ]}
+  ];
+  const stayToIsland=[0,1,2,2]; // Paros stays share one guide
+  let shownIsland=-1;
+  const expTitle=document.getElementById('expTitle'),
+        expSee=document.getElementById('expSee'),
+        expEat=document.getElementById('expEat'),
+        expKite=document.getElementById('expKite'),
+        islTabs=[...document.querySelectorAll('.isl-tab')];
+  function poiRow(p){
+    const rt = p.r==="—" ? `<small>${p.c}</small>` : `★ ${p.r}<small>(${p.c})</small>`;
+    return `<div class="poi"><span class="nm">${p.n}<span class="tag">${p.t}</span></span><span class="rt">${rt}</span></div>`;
+  }
+  function showIsland(gi){
+    if(gi===shownIsland) return;
+    shownIsland=gi;
+    const g=guide[gi];
+    expTitle.innerHTML="Explore — <em>"+g.island+"</em>";
+    expSee.innerHTML=g.see.map(poiRow).join('');
+    expEat.innerHTML=g.eat.map(poiRow).join('');
+    expKite.innerHTML=g.kite.map(poiRow).join('');
+    islTabs.forEach(t=>t.classList.toggle('on',+t.dataset.g===gi));
+  }
+  function renderExplore(si){ showIsland(stayToIsland[si]); }
+  islTabs.forEach(t=>t.addEventListener('click',()=>showIsland(+t.dataset.g)));
+
+  const scrub=document.getElementById('scrub'),
+        boat=document.getElementById('boat'),
+        whereTxt=document.getElementById('whereTxt'),
+        whenTxt=document.getElementById('whenTxt'),
+        legInfo=document.getElementById('legInfo'),
+        ticks=[...document.querySelectorAll('.ticks span')],
+        cards=[...document.querySelectorAll('.stay')],
+        pins=[0,1,2,3].map(i=>document.getElementById('pin-'+i)),
+        islands={0:'isl-myk',1:'isl-nax',2:'isl-par',3:'isl-par'};
+
+  function setBoat(x,y,rot){ boat.setAttribute('transform',`translate(${x},${y}) rotate(${rot||0})`); }
+
+  function pointOnLeg(leg,t){ // t 0..1
+    const L=leg.path.getTotalLength();
+    const p=leg.path.getPointAtLength(t*L);
+    const p2=leg.path.getPointAtLength(Math.min(L,t*L+1));
+    const rot=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI+90;
+    return {x:p.x,y:p.y,rot};
+  }
+
+  function stayIndexAt(v){
+    for(let i=0;i<stays.length;i++) if(v>=stays[i].from && v<stays[i].to) return i;
+    return stays.length-1;
+  }
+
+  function render(v){
+    v=Math.max(0,Math.min(600,v));
+    // travel window?
+    let traveling=null,t=0;
+    for(const leg of legs){
+      if(v>=leg.at-TRAVEL_SPAN/2 && v<=leg.at+TRAVEL_SPAN/2){
+        traveling=leg; t=(v-(leg.at-TRAVEL_SPAN/2))/TRAVEL_SPAN; break;
+      }
+    }
+    const si=stayIndexAt(v);
+    const day=Math.min(6,Math.floor(v/100));
+
+    if(traveling){
+      const p=pointOnLeg(traveling,t);
+      setBoat(p.x,p.y,p.rot);
+      whereTxt.innerHTML="At sea — <em>"+traveling.label.split('·')[1].trim()+"</em>";
+      legInfo.innerHTML="<b>"+traveling.label+"</b>";
+    }else{
+      const [px,py]=pinPos[stays[si].pin];
+      setBoat(px,py-2,0);
+      whereTxt.innerHTML=stays[si].name;
+      const next=legs.find(l=>l.at>v);
+      legInfo.innerHTML=next?("Next: <b>"+next.label+"</b>"):"Final stop — onward leg after 19 Jun";
+    }
+
+    const night=Math.min(6,day+1);
+    whenTxt.textContent=dayNames[day]+(v<600?" · Night "+night+" of 6":" · Checkout");
+
+    ticks.forEach((tk,i)=>tk.classList.toggle('on',i===day));
+    cards.forEach((c,i)=>c.classList.toggle('active',i===si));
+    pins.forEach((p,i)=>{
+      p.classList.toggle('current',i===stays[si].pin && !traveling);
+      p.classList.toggle('visited', stays[si].pin>i || (traveling&&i<=stays[si].pin));
+    });
+    Object.values(document.querySelectorAll('.island')).forEach(el=>el.classList?.remove('active'));
+    document.getElementById(islands[si]).classList.add('active');
+    renderExplore(si);
+  }
+
+  scrub.addEventListener('input',()=>{stopPlay();render(+scrub.value);});
+  ticks.forEach(tk=>tk.addEventListener('click',()=>{stopPlay();scrub.value=tk.dataset.d;render(+scrub.value);}));
+  cards.forEach(c=>c.addEventListener('click',()=>{stopPlay();const i=+c.dataset.i;scrub.value=(stays[i].from+stays[i].to)/2;render(+scrub.value);}));
+  [['g-myk',0],['g-nax',1],['g-par',2]].forEach(([id,i])=>{
+    document.getElementById(id).addEventListener('click',()=>{stopPlay();scrub.value=(stays[i].from+stays[i].to)/2;render(+scrub.value);});
+  });
+  pins.forEach((p,i)=>p.addEventListener('click',()=>{stopPlay();scrub.value=(stays[i].from+stays[i].to)/2;render(+scrub.value);}));
+
+  /* ---------- play / sail ---------- */
+  let raf=null;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const playBtn=document.getElementById('playBtn');
+  function stopPlay(){if(raf){cancelAnimationFrame(raf);raf=null;playBtn.textContent="▶ Sail the route";}}
+  playBtn.addEventListener('click',()=>{
+    if(raf){stopPlay();return;}
+    if(reduced){scrub.value=600;render(600);return;}
+    playBtn.textContent="❚❚ Pause";
+    let v=+scrub.value>=598?0:+scrub.value;
+    const step=()=>{
+      v+=1.1;
+      if(v>=600){v=600;render(v);scrub.value=v;stopPlay();return;}
+      scrub.value=v;render(v);
+      raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  });
+
+  /* ---------- live countdown ---------- */
+  const target=new Date("2026-06-13T15:00:00+03:00"); // typical 15:00 check-in, Greece time
+  const cd=document.getElementById('cd'), cdSub=document.getElementById('cdSub');
+  function tick(){
+    const now=new Date(), ms=target-now;
+    if(ms<=0){cd.textContent="Kalimera! 🌊";cdSub.textContent="You should be in Mykonos";return;}
+    const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
+    cd.textContent=`${d}d ${h}h ${m}m`;
+  }
+  tick();setInterval(tick,30000);
+
+  render(0);
+})();
+</script>
+</body>
+</html>
